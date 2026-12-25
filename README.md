@@ -2,7 +2,7 @@
 
 In .NET MAUI, a layout's `RadioButtonGroup` takes over a `RadioButton` that belongs to another group. The view model bound to `SelectedValue` gets the other group's value, or a button gets checked that nobody picked.
 
-Issue: not filed yet
+Issue: https://github.com/dotnet/maui/issues/42440
 
 ## Run it
 
