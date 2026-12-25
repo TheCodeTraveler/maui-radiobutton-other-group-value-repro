@@ -74,3 +74,4 @@ Tested by building .NET MAUI with [`proposed-fix.patch`](proposed-fix.patch), wh
 - With the change, every wrong result above becomes the expected one.
 - The new unit tests fail without the change. With it, all of `Controls.Core.UnitTests` passes: 6,839 tests on 11.0.20 and 10,007 on `main` (c508a27).
 - It was not run on a device.
+- Not covered: a nested layout whose `GroupName` is bound. Buttons that are in it before the name arrives get the outer layout's name and keep it, with and without the change.
