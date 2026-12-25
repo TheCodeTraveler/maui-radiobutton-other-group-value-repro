@@ -1,0 +1,67 @@
+diff --git a/src/Controls/src/Core/RadioButton/RadioButtonGroupController.cs b/src/Controls/src/Core/RadioButton/RadioButtonGroupController.cs
+index 443d4e14..36490625 100644
+--- a/src/Controls/src/Core/RadioButton/RadioButtonGroupController.cs
++++ b/src/Controls/src/Core/RadioButton/RadioButtonGroupController.cs
+@@ -100,6 +100,11 @@ namespace Microsoft.Maui.Controls
+ 		{
+ 			UpdateGroupName(radioButton, _groupName);
+ 
++			if (radioButton.GroupName != _groupName)
++			{
++				return;
++			}
++
+ 			if (radioButton.IsChecked)
+ 			{
+ 				_layout.SetValue(RadioButtonGroup.SelectedValueProperty, radioButton.Value);
+diff --git a/src/Controls/tests/Core.UnitTests/RadioButtonTests.cs b/src/Controls/tests/Core.UnitTests/RadioButtonTests.cs
+index a3ba8711..cc20ccd1 100644
+--- a/src/Controls/tests/Core.UnitTests/RadioButtonTests.cs
++++ b/src/Controls/tests/Core.UnitTests/RadioButtonTests.cs
+@@ -491,5 +491,46 @@ namespace Microsoft.Maui.Controls.Core.UnitTests
+ 			Assert.True(radioButton2.IsChecked);
+ 			Assert.Equal("opt2", layout.GetValue(RadioButtonGroup.SelectedValueProperty));
+ 		}
++
++		[Fact]
++		public void CheckedRadioButtonOfAnotherGroupDoesNotChangeSelectedValue()
++		{
++			var layout = new VerticalStackLayout();
++			layout.SetValue(RadioButtonGroup.GroupNameProperty, "size");
++			layout.Add(new RadioButton { Value = "small", IsChecked = true });
++			layout.Add(new RadioButton { Value = "red", GroupName = "color", IsChecked = true });
++
++			Assert.Equal("small", layout.GetValue(RadioButtonGroup.SelectedValueProperty));
++		}
++
++		[Fact]
++		public void RadioButtonOfAnotherGroupIsNotCheckedBySelectedValue()
++		{
++			var layout = new VerticalStackLayout();
++			layout.SetValue(RadioButtonGroup.GroupNameProperty, "from");
++			layout.SetValue(RadioButtonGroup.SelectedValueProperty, "Paris");
++			var origin = new RadioButton { Value = "Paris" };
++			var destination = new RadioButton { Value = "Paris", GroupName = "to" };
++			layout.Add(origin);
++			layout.Add(destination);
++
++			Assert.True(origin.IsChecked);
++			Assert.False(destination.IsChecked);
++		}
++
++		[Fact]
++		public void NestedRadioButtonGroupDoesNotChangeOuterSelectedValue()
++		{
++			var sizes = new VerticalStackLayout();
++			sizes.SetValue(RadioButtonGroup.GroupNameProperty, "size");
++			sizes.Add(new RadioButton { Value = "small", IsChecked = true });
++			var colors = new VerticalStackLayout();
++			colors.SetValue(RadioButtonGroup.GroupNameProperty, "color");
++			colors.Add(new RadioButton { Value = "red", IsChecked = true });
++			sizes.Add(colors);
++
++			Assert.Equal("small", sizes.GetValue(RadioButtonGroup.SelectedValueProperty));
++			Assert.Equal("red", colors.GetValue(RadioButtonGroup.SelectedValueProperty));
++		}
+ 	}
+ }

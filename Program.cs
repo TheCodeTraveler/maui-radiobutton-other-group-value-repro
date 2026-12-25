@@ -3,19 +3,25 @@ using Microsoft.Maui.Controls.Xaml;
 
 ScenarioRunner.UseInlineDispatcher();
 
+// 10.0.20 is the control for the regression: there the same page gives the right result
+var isRegressedVersion = ScenarioRunner.MauiVersion >= new Version(10, 0, 30);
+
 return ScenarioRunner.Run(args,
 [
-	new("bug", ShowsBug: true,
+	new("regression", ShowsBug: isRegressedVersion,
 	[
 		new("XAML page: a list of colors with its own group, inside the size group", "view model small, red", () => ShowOrderPage(nestedOrderPage, selectedColor: "red"), "view model red, red"),
+	]),
+	new("bug", ShowsBug: true,
+	[
 		new("XAML page: a button of the 'to' group has the value selected in the 'from' group", "'to' button checked False", () => ShowTripPage(nestedTripPage, destination: "Paris"), "'to' button checked True"),
 		new("C#: a checked button of another group is added to the size group", "view model small", () => GetSizeAfterAddingExtra(isExtraChecked: true), "view model wrap"),
 	]),
 	new("control", ShowsBug: false,
 	[
-		new("XAML page: the same, no color selected", "view model small, null", () => ShowOrderPage(nestedOrderPage, selectedColor: null)),
-		new("XAML page: the same, the 'to' button has another value", "'to' button checked False", () => ShowTripPage(nestedTripPage, destination: "Rome")),
-		new("C#: the same, the added button is not checked", "view model small", () => GetSizeAfterAddingExtra(isExtraChecked: false)),
+		new("XAML page: the list of colors, no color selected", "view model small, null", () => ShowOrderPage(nestedOrderPage, selectedColor: null)),
+		new("XAML page: the 'to' button has another value", "'to' button checked False", () => ShowTripPage(nestedTripPage, destination: "Rome")),
+		new("C#: the added button of another group is not checked", "view model small", () => GetSizeAfterAddingExtra(isExtraChecked: false)),
 	]),
 	new("workaround", ShowsBug: false,
 	[
